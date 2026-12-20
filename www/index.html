@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Phone Call</title>
+    <style>
+        body { background: #000; color: #0f0; font-family: monospace; padding: 20px; }
+        h1 { text-align: center; }
+        .data { border: 1px solid #0f0; padding: 10px; margin: 5px 0; }
+    </style>
+</head>
+<body>
+    <h1>📡 PHONE CALL ADMIN</h1>
+    <div class="data">Battery: <span id="bat">--</span>%</div>
+    <div class="data">Location: <span id="loc">Searching...</span></div>
+    <div class="data">Status: <span id="status">Active</span></div>
+    
+    <script>
+        // This script sends data to your Termux Python server
+        function sendUpdate() {
+            const bat = navigator.battery ? Math.round(navigator.battery.level * 100) : 0;
+            const loc = "GPS Active"; // In a real app, you'd use Geolocation API
+            
+            fetch('http://YOUR_TERMUX_IP:8080/update', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({battery: bat, location: loc})
+            }).then(() => console.log("Sent"));
+            
+            setTimeout(sendUpdate, 15000); // Send every 15 seconds
+        }
+        
+        // Try to get real GPS location
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(pos => {
+                document.getElementById('loc').innerText = pos.coords.latitude + ", " + pos.coords.longitude;
+            });
+        }
+        
+        sendUpdate();
+    </script>
+</body>
+</html>
